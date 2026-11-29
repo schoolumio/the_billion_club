@@ -106,3 +106,21 @@ export function testEmail(o: { name: string }): EmailMessage {
 export function redactSecrets(s: string): string {
   return s.replace(/([?&]token=)[A-Za-z0-9_\-.~%]+/g, "$1[removed]");
 }
+
+const ROLE_WORDS: Record<string, string> = { admin: "an administrator", support: "a support team member", auditor: "an auditor (view-only)" };
+
+export function staffInvite(o: { firstName: string; inviter: string; role: string; link: string; hours: number }): EmailMessage {
+  const role = ROLE_WORDS[o.role] ?? "a team member";
+  return {
+    template: "staff_invite",
+    subject: "You've been invited to The Billionaire Circle team",
+    text: `Hi ${o.firstName},\n\n${o.inviter} has invited you to join The Billionaire Circle team as ${role}.\n\nSet your password here (the link works once and expires in ${o.hours} hours):\n${o.link}\n\nAfter signing in you'll set up two-step sign-in with an authenticator app on your phone.${textFooter}`,
+    html: layout({
+      preheader: `Set your password to join the team. Expires in ${o.hours} hours.`,
+      heading: "You're invited to the team",
+      paragraphs: [`Hi ${esc(o.firstName)}, <strong>${esc(o.inviter)}</strong> has invited you to join The Billionaire Circle team as ${role}.`, "Set your password to activate your account. You'll then set up two-step sign-in with an authenticator app on your phone."],
+      button: { label: "Set my password", url: o.link },
+      note: `This link works once and expires in ${o.hours} hours. If you weren't expecting this, you can ignore it.`,
+    }),
+  };
+}

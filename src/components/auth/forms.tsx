@@ -2,7 +2,7 @@
 import { useActionState, useState } from "react";
 import Link from "next/link";
 import { Eye, EyeOff, Loader2, MailCheck } from "lucide-react";
-import { loginAction, requestPasswordReset, resetPasswordAction, type FormState, type ResetRequestState, type ResetState } from "@/lib/auth/actions";
+import { loginAction, verifyTwoStepAction, requestPasswordReset, resetPasswordAction, type FormState, type ResetRequestState, type ResetState } from "@/lib/auth/actions";
 import { keepValues } from "@/lib/forms";
 import { Turnstile } from "./Turnstile";
 
@@ -109,6 +109,35 @@ export function ResetPasswordForm({ token }: { token: string }) {
       </div>
       <Submit pending={pending}>Save new password</Submit>
       <p className="text-xs leading-relaxed text-navy-500">For your security, you&apos;ll be signed out on all devices and asked to sign in with your new password.</p>
+    </form>
+  );
+}
+
+/* ------------------------------ two-step code ------------------------------ */
+
+export function TwoStepForm() {
+  const [state, action, pending] = useActionState<FormState, FormData>(verifyTwoStepAction, {});
+  const [backup, setBackup] = useState(false);
+  return (
+    <form action={action} onSubmit={keepValues(action)} className="space-y-5" noValidate>
+      {state.error && <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-critical">{state.error} {state.error.includes("timed out") && <Link href="/login" className="font-semibold underline">Sign in again</Link>}</p>}
+      <label className="block text-sm font-medium text-navy-800">{backup ? "Backup code" : "6-digit code from your authenticator app"}
+        <input
+          name="code"
+          autoFocus
+          autoComplete="one-time-code"
+          inputMode={backup ? "text" : "numeric"}
+          maxLength={backup ? 12 : 7}
+          placeholder={backup ? "XXXX-XXXX" : "123 456"}
+          className={input + " text-center font-mono text-2xl tracking-[0.3em]"}
+          aria-invalid={!!state.fieldErrors?.code}
+        />
+        <FieldError e={state.fieldErrors?.code} />
+      </label>
+      <Submit pending={pending}>Verify and sign in</Submit>
+      <button type="button" onClick={() => setBackup((b) => !b)} className="w-full text-center text-sm font-semibold text-navy-700 underline-offset-2 hover:underline">
+        {backup ? "Use my authenticator app instead" : "Lost your phone? Use a backup code"}
+      </button>
     </form>
   );
 }

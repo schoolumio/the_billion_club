@@ -8,6 +8,8 @@ import { one, query, DatabaseUnavailableError } from "@/lib/db";
 import { audit } from "@/lib/audit";
 import { rateLimit } from "@/lib/rate-limit";
 import { clientIp, endSession, getSession, startSession } from "./session";
+import { MFA_COOKIE, MFA_TTL_SECONDS, signMfaTicket, verifyMfaTicket } from "./jwt";
+import { checkSecondFactor } from "./mfa";
 import { sendEmail, emailDeliveryConfigured } from "@/lib/mailer";
 import { passwordChanged, passwordReset, verifyEmail } from "@/lib/email/templates";
 import { createEmailToken, getConfig, signalHash } from "@/lib/referrals/server";
@@ -54,12 +56,45 @@ export async function loginAction(_: FormState, form: FormData): Promise<FormSta
   }
   if (user.status !== "active") return { error: "This account is not active. Please contact support." };
 
+  const safeNext = next && next.startsWith("/") && !next.startsWith("//") ? next : null;
+
+  // Two-step sign-in: the password alone only earns a 5-minute ticket for the code step.
+  const twoStep = await one<{ on: boolean }>(`SELECT totp_enabled_at IS NOT NULL AS on FROM users WHERE id = $1`, [user.id]);
+  if (twoStep?.on) {
+    (await cookies()).set(MFA_COOKIE, await signMfaTicket(user.id, safeNext), { httpOnly: true, sameSite: "lax", path: "/", maxAge: MFA_TTL_SECONDS, secure: process.env.NODE_ENV === "production" });
+    await audit({ actorId: user.id, actorEmail: user.email, action: "LOGIN_PASSWORD_OK_AWAITING_CODE", ip });
+    redirect("/login/verify");
+  }
+
   await startSession({ sub: user.id, email: user.email, name: user.full_name, role: user.role });
   await query(`UPDATE users SET last_login_at = now() WHERE id = $1`, [user.id]);
   await audit({ actorId: user.id, actorEmail: user.email, action: "LOGIN", ip });
+  redirect(safeNext ?? (user.role === "member" ? "/dashboard" : "/admin"));
+}
 
-  const dest = next && next.startsWith("/") && !next.startsWith("//") ? next : user.role === "member" ? "/dashboard" : "/admin";
-  redirect(dest);
+/* ----------------------------- two-step: code ------------------------------ */
+
+export async function verifyTwoStepAction(_: FormState, form: FormData): Promise<FormState> {
+  const jar = await cookies();
+  const ticket = await verifyMfaTicket(jar.get(MFA_COOKIE)?.value);
+  if (!ticket) return { error: "Your sign-in timed out. Please enter your email and password again." };
+  const code = String(form.get("code") ?? "").trim().slice(0, 20);
+  if (!code) return { fieldErrors: { code: ["Enter the 6-digit code from your app, or a backup code"] } };
+  const ip = await clientIp();
+  if (!rateLimit(`mfa:${ticket.sub}`, 6, 10 * 60_000).ok) return { error: "Too many attempts. Wait 10 minutes, then sign in again." };
+
+  const user = await one<{ id: string; email: string; full_name: string; role: Role; status: string }>(`SELECT id, email, full_name, role, status FROM users WHERE id = $1`, [ticket.sub]);
+  if (!user || user.status !== "active") return { error: "This account is not active. Please contact support." };
+  const r = await checkSecondFactor(user.id, code);
+  if (!r.ok) {
+    await audit({ actorId: user.id, actorEmail: user.email, action: "LOGIN_CODE_FAILED", ip });
+    return { fieldErrors: { code: ["That code didn't work. Codes change every 30 seconds — try the newest one."] } };
+  }
+  jar.delete(MFA_COOKIE);
+  await startSession({ sub: user.id, email: user.email, name: user.full_name, role: user.role });
+  await query(`UPDATE users SET last_login_at = now() WHERE id = $1`, [user.id]);
+  await audit({ actorId: user.id, actorEmail: user.email, action: "LOGIN", ip, metadata: { twoStep: r.method } });
+  redirect(ticket.next || (user.role === "member" ? "/dashboard" : "/admin"));
 }
 
 const joinSchema = z.object({

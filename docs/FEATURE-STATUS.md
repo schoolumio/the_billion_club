@@ -3,7 +3,9 @@
 | Feature | Status | Notes |
 |---|---|---|
 | Public website (11 pages) | ✅ Production-ready | Content requires legal review before publication |
-| Registration & sign-in | ✅ Production-ready | Add MFA for staff before launch |
+| Registration & sign-in | ✅ Production-ready | |
+| Two-step sign-in (authenticator app) | ✅ Production-ready | Required for real staff before admin opens; optional for members; 8 single-use backup codes |
+| Staff management | ✅ Production-ready | Invite by email (72-hour link), roles, deactivate, reset two-step; last-admin and self-lockout protection |
 | Password reset ("Forgot password?") | ✅ Production-ready | Needs `RESEND_API_KEY` to email real members; single-use 1-hour links, signs out all devices |
 | Role-based access control | ✅ Production-ready | admin · auditor · support · member |
 | Append-only audit log | ✅ Production-ready | DB-enforced |

@@ -14,6 +14,7 @@ const NAV: NavItem[] = [
   { href: "/dashboard/contributions", label: "Payment history", icon: "ReceiptText", section: "Opportunities & money" },
   { href: "/dashboard/support", label: "Help & support", icon: "LifeBuoy", section: "Account" },
   { href: "/dashboard/profile", label: "Profile & verification", icon: "UserRoundCheck", section: "Account" },
+  { href: "/dashboard/security", label: "Security", icon: "KeyRound", section: "Account" },
 ];
 
 export default async function Layout({ children }: { children: React.ReactNode }) {

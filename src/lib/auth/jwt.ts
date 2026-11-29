@@ -39,3 +39,30 @@ export async function verifySession(token: string | undefined): Promise<SessionC
     return null;
   }
 }
+
+/* ------------------------- two-step sign-in ticket ------------------------- */
+
+export const MFA_COOKIE = "tbc_mfa";
+export const MFA_TTL_SECONDS = 5 * 60;
+
+/** Short-lived proof that the password step passed; exchanged for a session after the code step. */
+export async function signMfaTicket(sub: string, next: string | null): Promise<string> {
+  return new SignJWT({ next: next ?? "" })
+    .setProtectedHeader({ alg: "HS256" })
+    .setSubject(sub)
+    .setIssuedAt()
+    .setIssuer("the-billion-club")
+    .setAudience("tbc-mfa")
+    .setExpirationTime(`${MFA_TTL_SECONDS}s`)
+    .sign(secret());
+}
+
+export async function verifyMfaTicket(token: string | undefined): Promise<{ sub: string; next: string } | null> {
+  if (!token) return null;
+  try {
+    const { payload } = await jwtVerify(token, secret(), { issuer: "the-billion-club", audience: "tbc-mfa" });
+    return { sub: String(payload.sub), next: String(payload.next ?? "") };
+  } catch {
+    return null;
+  }
+}
