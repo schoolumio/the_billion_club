@@ -13,6 +13,7 @@ import { createEmailToken, getConfig, signalHash } from "@/lib/referrals/server"
 import { normalizeEmail, normalizePhone } from "@/lib/referrals/codes";
 import { resolveAttribution } from "@/lib/referrals/attribution";
 import { RESET_TTL_MINUTES, checkResetToken, consumeResetToken, createResetToken } from "./reset";
+import { TURNSTILE_FIELD, verifyTurnstile } from "@/lib/turnstile";
 import { REVIEW_AT, isDisposableEmail, sameName, scoreRegistration } from "@/lib/referrals/risk";
 import type { Role } from "./roles";
 
@@ -85,6 +86,13 @@ export async function joinAction(_: FormState, form: FormData): Promise<FormStat
   const ip = await clientIp();
   if (!rateLimit(`join:${ip}`, 8, 60 * 60_000).ok) return { error: "Too many registrations from this network in the last hour. Please try again later." };
 
+  // Bot check (Cloudflare Turnstile). Fails open — but flagged — if Cloudflare is unreachable.
+  const captcha = await verifyTurnstile(form.get(TURNSTILE_FIELD) as string | null, { ip, action: "join" });
+  if (!captcha.ok) {
+    await audit({ actorEmail: d.email, action: "CAPTCHA_FAILED", metadata: { form: "join", reason: captcha.reason }, ip });
+    return { error: captcha.reason === "missing" ? "Please wait for the security check to finish, then press Join again." : "The security check didn't pass. Please try again." };
+  }
+
   const jar = await cookies();
   const deviceId = jar.get("tbc_did")?.value ?? null;
   const ipHash = signalHash(ip);
@@ -122,6 +130,7 @@ export async function joinAction(_: FormState, form: FormData): Promise<FormStat
       referrerVelocity1h: Number(velocity?.all ?? 0),
       deviceAccounts,
       disposableEmail: isDisposableEmail(emailNorm),
+      captchaUnavailable: "unavailable" in captcha && !!captcha.unavailable,
       nameMatchesReferrer: !!referrer && sameName(referrer.full_name, d.fullName),
     });
     if (risk.block) {
@@ -205,6 +214,11 @@ export async function requestPasswordReset(_: ResetRequestState, form: FormData)
   const ip = await clientIp();
   const emailNorm = normalizeEmail(parsed.data.email);
   if (!rateLimit(`reset-ip:${ip}`, 6, 60 * 60_000).ok) return { error: "Too many requests from this network. Please try again in an hour." };
+  const captcha = await verifyTurnstile(form.get(TURNSTILE_FIELD) as string | null, { ip, action: "reset" });
+  if (!captcha.ok) {
+    await audit({ actorEmail: parsed.data.email, action: "CAPTCHA_FAILED", metadata: { form: "reset", reason: captcha.reason }, ip });
+    return { error: captcha.reason === "missing" ? "Please wait for the security check to finish, then try again." : "The security check didn't pass. Please try again." };
+  }
   if (!rateLimit(`reset-email:${emailNorm}`, 3, 60 * 60_000).ok) return { sent: true };
 
   try {

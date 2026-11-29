@@ -9,6 +9,7 @@
 | `DB_POOL_MAX` | no | Default 10 |
 | `CRON_SECRET` | yes (for referrals) | Long random string; Vercel Cron sends it automatically |
 | `RESEND_API_KEY` / `EMAIL_FROM` | recommended | Email verification delivery. Without it, verification links show in-app (demo only) |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` / `TURNSTILE_SECRET_KEY` | recommended | Cloudflare Turnstile bot protection on Join and Forgot password. Without them the widget is hidden and only the honeypot, timing check and rate limits apply. Redeploy after adding (the site key is built into the page). |
 | `SEED_DEMO_DATA` | no | `true` loads demo accounts on deploy when the database is empty |
 
 ## Vercel (configured)

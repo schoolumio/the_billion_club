@@ -183,3 +183,10 @@ test("promotional copy guard blocks financial promises but allows disclaimers", 
   assert.equal(promoViolation("A great investment opportunity {link}"), "investment");
   assert.equal(promoViolation("Hit the jackpot {link}"), "jackpot");
 });
+
+test("a skipped bot check adds risk but never blocks on its own", () => {
+  const r = scoreRegistration({ ...clean, captchaUnavailable: true });
+  assert.equal(r.block, false);
+  assert.ok(r.flags.includes("BOT_CHECK_UNAVAILABLE"));
+  assert.ok(r.score < REVIEW_AT);
+});

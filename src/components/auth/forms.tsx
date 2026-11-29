@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Eye, EyeOff, Loader2, MailCheck } from "lucide-react";
 import { loginAction, requestPasswordReset, resetPasswordAction, type FormState, type ResetRequestState, type ResetState } from "@/lib/auth/actions";
 import { keepValues } from "@/lib/forms";
+import { Turnstile } from "./Turnstile";
 
 export const input = "mt-1.5 block w-full rounded-xl border border-navy-200 bg-white px-4 py-3 text-sm text-navy-950 placeholder:text-navy-300 focus:border-navy-900 focus:outline-none focus:ring-4 focus:ring-navy-100";
 
@@ -78,6 +79,7 @@ export function ForgotPasswordForm() {
         <input name="email" type="email" autoComplete="email" inputMode="email" required autoFocus className={input} aria-invalid={!!state.fieldErrors?.email} />
         <FieldError e={state.fieldErrors?.email} />
       </label>
+      <Turnstile action="reset" resetKey={state} />
       <Submit pending={pending}>Send me a reset link</Submit>
       <p className="text-center text-sm text-navy-600">Remembered it? <Link href="/login" className="font-semibold text-navy-950 underline-offset-2 hover:underline">Sign in</Link></p>
     </form>

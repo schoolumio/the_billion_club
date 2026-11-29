@@ -29,6 +29,7 @@ const FLAG_TEXT: Record<string, string> = {
   DEVICE_REUSED: "device used for another account",
   DISPOSABLE_EMAIL: "temporary email address",
   NAME_MATCHES_REFERRER: "same name as you",
+  BOT_CHECK_UNAVAILABLE: "security check couldn't run",
 };
 
 export default async function Referrals({ searchParams }: { searchParams: Promise<{ welcome?: string; verified?: string }> }) {

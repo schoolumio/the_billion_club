@@ -28,6 +28,7 @@
 | Member referral dashboard, levels, appeals, privacy | ✅ Production-ready | |
 | Leaderboard (opt-in names) | ✅ Production-ready | |
 | Fraud scoring & human review | ✅ Production-ready | Tune thresholds with real data |
+| Bot protection (Cloudflare Turnstile) | ✅ Production-ready | Active once the two Turnstile keys are set in Vercel |
 | Admin growth, review, settings, campaigns, exports | ✅ Production-ready | |
 | Scheduled aggregation (cron) | ✅ Built | Daily on Vercel Hobby; move to incremental worker at scale |
 | Referral rewards calculation engine | ✅ Built, **inactive** | Requires legal approval, funding and founder approval of the 1% source |

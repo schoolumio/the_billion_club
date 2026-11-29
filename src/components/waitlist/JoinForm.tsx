@@ -6,6 +6,7 @@ import { joinAction, type FormState } from "@/lib/auth/actions";
 import { FieldError, Password, Submit, input } from "@/components/auth/forms";
 import { NG_STATES } from "@/lib/content/states";
 import { keepValues } from "@/lib/forms";
+import { Turnstile } from "@/components/auth/Turnstile";
 
 export function JoinForm({ prefill, linkRef, campaign, inviter }: { prefill: string; linkRef: string; campaign: string; inviter: string | null }) {
   const [state, action, pending] = useActionState<FormState, FormData>(joinAction, {});
@@ -57,6 +58,8 @@ export function JoinForm({ prefill, linkRef, campaign, inviter }: { prefill: str
         <label className="flex gap-3 text-navy-600"><input type="checkbox" name="marketingConsent" className="mt-0.5 h-4 w-4 shrink-0 accent-[#0d1b2b]" /><span>Optional: send me TBC news by email or SMS.</span></label>
       </fieldset>
       {(fe.adult || fe.consentNotInvestment || fe.consentTerms) && <FieldError e={fe.adult ?? fe.consentNotInvestment ?? fe.consentTerms} />}
+
+      <Turnstile action="join" resetKey={state} />
 
       <Submit pending={pending}>Join the waitlist — it&apos;s free</Submit>
       <p className="text-center text-sm text-navy-600">Already joined? <Link href="/login" className="font-semibold text-navy-950 underline-offset-2 hover:underline">Sign in</Link></p>

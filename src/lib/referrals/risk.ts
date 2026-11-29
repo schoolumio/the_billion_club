@@ -22,6 +22,8 @@ export interface RiskSignals {
   deviceAccounts: number;
   disposableEmail: boolean;
   nameMatchesReferrer: boolean;
+  /** Cloudflare could not be reached, so the bot check was skipped for this sign-up. */
+  captchaUnavailable?: boolean;
 }
 
 export interface RiskResult { block: boolean; score: number; flags: string[] }
@@ -40,6 +42,7 @@ export function scoreRegistration(s: RiskSignals): RiskResult {
   else if (s.deviceAccounts >= 1) add(10, "DEVICE_REUSED");
   if (s.disposableEmail) add(25, "DISPOSABLE_EMAIL");
   if (s.nameMatchesReferrer) add(30, "NAME_MATCHES_REFERRER");
+  if (s.captchaUnavailable) add(15, "BOT_CHECK_UNAVAILABLE");
   return { block: false, score: Math.min(score, 99), flags };
 }
 
