@@ -15,6 +15,7 @@ const NAV: AdminNav[] = [
   { href: "/admin/referrals", label: "Referral review", icon: "UserSearch", perm: "admin:referrals", section: "Growth", count: "review" },
   { href: "/admin/campaigns", label: "Campaigns & messages", icon: "Megaphone", perm: "admin:campaigns", section: "Growth" },
   { href: "/admin/members", label: "Members", icon: "Users", perm: "admin:members", section: "People" },
+  { href: "/admin/content", label: "News & opportunities", icon: "Newspaper", perm: "admin:content", section: "People" },
   { href: "/admin/support", label: "Support desk", icon: "Headset", perm: "admin:support", section: "People", count: "tickets" },
   { href: "/admin/finance", label: "Payments & accounts", icon: "Landmark", perm: "admin:finance", section: "Money" },
   { href: "/admin/rewards", label: "Referral rewards", icon: "Coins", perm: "admin:rewards", section: "Money" },

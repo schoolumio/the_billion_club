@@ -46,12 +46,25 @@ export async function memberTransactions(id: string, page = 1, size = 15) {
   return { rows, total: Number(total?.n ?? 0), page, size };
 }
 
-export const announcements = (limit = 10) =>
-  query<{ id: string; title: string; body: string; category: string; published_at: Date; is_demo: boolean }>(`SELECT * FROM announcements ORDER BY published_at DESC LIMIT $1`, [limit]);
+export interface Announcement { id: string; title: string; body: string; category: string; published_at: Date; is_demo: boolean; status: string; pinned: boolean; updated_at: Date }
+export interface Opportunity { id: string; kind: string; title: string; organisation: string; location: string; summary: string; closes_at: Date | null; is_demo: boolean; status: string; how_to_apply: string | null; apply_url: string | null; created_at: Date; updated_at: Date }
 
+/** Published news for members: pinned first, newest first. */
+export const announcements = (limit = 10) =>
+  query<Announcement>(`SELECT * FROM announcements WHERE status = 'published' AND published_at <= now() ORDER BY pinned DESC, published_at DESC LIMIT $1`, [limit]);
+
+/** Published, still-open opportunities for members. */
 export const opportunities = (kind?: string) =>
-  query<{ id: string; kind: string; title: string; organisation: string; location: string; summary: string; closes_at: Date | null; is_demo: boolean }>(
-    kind ? `SELECT * FROM opportunities WHERE kind = $1 ORDER BY created_at DESC` : `SELECT * FROM opportunities ORDER BY created_at DESC`, kind ? [kind] : []);
+  query<Opportunity>(
+    `SELECT * FROM opportunities WHERE status = 'published' AND (closes_at IS NULL OR closes_at >= current_date) ${kind ? "AND kind = $1" : ""} ORDER BY created_at DESC`,
+    kind ? [kind] : [],
+  );
+
+/** Everything, for the admin content screens. */
+export const allAnnouncements = () => query<Announcement & { author: string | null }>(
+  `SELECT a.*, u.full_name author FROM announcements a LEFT JOIN users u ON u.id = a.created_by ORDER BY CASE a.status WHEN 'draft' THEN 0 WHEN 'published' THEN 1 ELSE 2 END, a.pinned DESC, a.published_at DESC LIMIT 200`);
+export const allOpportunities = () => query<Opportunity & { author: string | null; expired: boolean }>(
+  `SELECT o.*, u.full_name author, (o.closes_at IS NOT NULL AND o.closes_at < current_date) expired FROM opportunities o LEFT JOIN users u ON u.id = o.created_by ORDER BY CASE o.status WHEN 'draft' THEN 0 WHEN 'published' THEN 1 ELSE 2 END, o.created_at DESC LIMIT 200`);
 
 export const ventures = () =>
   query<{ id: string; name: string; sector: string; state: string; stage: string; capital_kobo: string; jobs_created: number; suppliers_engaged: number; is_demo: boolean; updated_at: Date }>(`SELECT * FROM ventures ORDER BY updated_at DESC`);

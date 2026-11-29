@@ -20,6 +20,7 @@ export const PERMISSIONS = {
   "admin:rewards:write": ["admin"],
   "admin:campaigns": ["admin", "support"],
   "admin:emails": ["admin"],
+  "admin:content": ["admin", "support"],
 } as const satisfies Record<string, readonly Role[]>;
 
 export type Permission = keyof typeof PERMISSIONS;

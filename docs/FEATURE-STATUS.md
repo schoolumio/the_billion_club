@@ -30,6 +30,7 @@
 | Fraud scoring & human review | ✅ Production-ready | Tune thresholds with real data |
 | Bot protection (Cloudflare Turnstile) | ✅ Production-ready | Active once the two Turnstile keys are set in Vercel |
 | Admin growth, review, settings, campaigns, exports | ✅ Production-ready | |
+| Admin: publish news & opportunities | ✅ Production-ready | Drafts, pinning, archive; jobs with closing dates, how-to-apply and https application links (admin & support) |
 | Scheduled aggregation (cron) | ✅ Built | Daily on Vercel Hobby; move to incremental worker at scale |
 | Referral rewards calculation engine | ✅ Built, **inactive** | Requires legal approval, funding and founder approval of the 1% source |
 | Referral reward payouts | ⛔ Not implemented by design | Payments module disabled |
