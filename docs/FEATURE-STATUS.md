@@ -5,6 +5,7 @@
 | Public website (11 pages) | ✅ Production-ready | Content requires legal review before publication |
 | Registration & sign-in | ✅ Production-ready | |
 | Two-step sign-in (authenticator app) | ✅ Production-ready | Required for real staff before admin opens; optional for members; 8 single-use backup codes |
+| Members' data rights (NDPA 2023) | ✅ Production-ready | Self-service: edit details, change email (confirmed by link), download all data (JSON), delete account (erasure with legal-retention anonymisation). Retention periods to be confirmed by counsel |
 | Staff management | ✅ Production-ready | Invite by email (72-hour link), roles, deactivate, reset two-step; last-admin and self-lockout protection |
 | Password reset ("Forgot password?") | ✅ Production-ready | Needs `RESEND_API_KEY` to email real members; single-use 1-hour links, signs out all devices |
 | Role-based access control | ✅ Production-ready | admin · auditor · support · member |

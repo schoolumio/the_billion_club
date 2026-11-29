@@ -41,3 +41,19 @@ export async function one<T extends QueryResultRow = QueryResultRow>(text: strin
 
 /** Kobo (bigint as string from pg) → naira number. */
 export const koboToNaira = (k: string | number | null | undefined) => Number(k ?? 0) / 100;
+
+/** Runs several statements atomically: all succeed, or none are applied. */
+export async function transaction<T>(fn: (q: <R extends QueryResultRow = QueryResultRow>(text: string, params?: unknown[]) => Promise<R[]>) => Promise<T>): Promise<T> {
+  const client = await pool().connect();
+  try {
+    await client.query("BEGIN");
+    const result = await fn(async (text, params = []) => (await client.query(text, params)).rows);
+    await client.query("COMMIT");
+    return result;
+  } catch (e) {
+    await client.query("ROLLBACK").catch(() => {});
+    throw e;
+  } finally {
+    client.release();
+  }
+}

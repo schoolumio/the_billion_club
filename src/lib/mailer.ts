@@ -14,7 +14,8 @@ export const emailFrom = () => process.env.EMAIL_FROM || "The Billionaire Circle
 
 export interface SendResult { status: "sent" | "failed" | "logged"; error?: string }
 
-export async function sendEmail(to: string, msg: EmailMessage): Promise<SendResult> {
+/** `log: false` skips the email log — used after an account is erased so nothing identifying is kept. */
+export async function sendEmail(to: string, msg: EmailMessage, opts: { log?: boolean } = {}): Promise<SendResult> {
   let status: SendResult["status"] = "logged";
   let error: string | undefined;
   let providerId: string | null = null;
@@ -46,6 +47,7 @@ export async function sendEmail(to: string, msg: EmailMessage): Promise<SendResu
     if (status === "failed") console.error(`[mailer] ${msg.template} to ${to} failed: ${error}`);
   }
 
+  if (opts.log === false) return { status, error };
   await query(
     `INSERT INTO email_outbox(to_email, subject, body, provider, status, error, template, provider_id) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`,
     [to, msg.subject, redactSecrets(msg.text), provider, status, error ?? null, msg.template, providerId],

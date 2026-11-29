@@ -124,3 +124,44 @@ export function staffInvite(o: { firstName: string; inviter: string; role: strin
     }),
   };
 }
+
+export function emailChangeConfirm(o: { firstName: string; newEmail: string; link: string }): EmailMessage {
+  return {
+    template: "email_change_confirm",
+    subject: "Confirm your new email address",
+    text: `Hi ${o.firstName},\n\nPlease confirm ${o.newEmail} as the new email for your Billionaire Circle account:\n${o.link}\n\nThis link expires in 48 hours. If you didn't ask for this, ignore this email.${textFooter}`,
+    html: layout({
+      preheader: "One click to confirm your new email address.",
+      heading: "Confirm your new email",
+      paragraphs: [`Hi ${esc(o.firstName)}, please confirm <strong>${esc(o.newEmail)}</strong> as the new email address for your account.`],
+      button: { label: "Confirm new email", url: o.link },
+      note: "This link expires in 48 hours. If you didn't ask for this, you can ignore it — nothing will change.",
+    }),
+  };
+}
+
+export function emailChangeNotice(o: { firstName: string; newEmail: string }): EmailMessage {
+  return {
+    template: "email_change_notice",
+    subject: "Someone asked to change your account email",
+    text: `Hi ${o.firstName},\n\nA request was made to change your Billionaire Circle email to ${o.newEmail}. Nothing changes until that address is confirmed.\n\nIf this wasn't you, change your password straight away and contact us through Help & support.${textFooter}`,
+    html: layout({
+      preheader: "Nothing changes until the new address is confirmed.",
+      heading: "Email change requested",
+      paragraphs: [`Hi ${esc(o.firstName)}, a request was made to change your account email to <strong>${esc(o.newEmail)}</strong>.`, "Nothing changes until that address is confirmed.", "<strong>If this wasn't you</strong>, change your password straight away and contact us through Help &amp; support."],
+    }),
+  };
+}
+
+export function accountClosed(o: { firstName: string }): EmailMessage {
+  return {
+    template: "account_closed",
+    subject: "Your account has been deleted",
+    text: `Hi ${o.firstName},\n\nAs you asked, your Billionaire Circle account has been deleted and your personal details erased. Records the law requires us to keep (such as payment and security logs) are retained without your name.\n\nThank you for being part of the founding community. You're welcome back any time.${textFooter}`,
+    html: layout({
+      preheader: "Your personal details have been erased.",
+      heading: "Your account has been deleted",
+      paragraphs: [`Hi ${esc(o.firstName)}, as you asked, your account has been deleted and your personal details erased.`, "Records the law requires us to keep, such as payment and security logs, are retained without your name.", "Thank you for being part of the founding community. You're welcome back any time."],
+    }),
+  };
+}
