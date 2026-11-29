@@ -12,6 +12,7 @@ import { sendEmail, emailDeliveryConfigured } from "@/lib/mailer";
 import { createEmailToken, getConfig, signalHash } from "@/lib/referrals/server";
 import { normalizeEmail, normalizePhone } from "@/lib/referrals/codes";
 import { resolveAttribution } from "@/lib/referrals/attribution";
+import { RESET_TTL_MINUTES, checkResetToken, consumeResetToken, createResetToken } from "./reset";
 import { REVIEW_AT, isDisposableEmail, sameName, scoreRegistration } from "@/lib/referrals/risk";
 import type { Role } from "./roles";
 
@@ -186,6 +187,67 @@ async function siteOrigin() {
   const host = h.get("x-forwarded-host") ?? h.get("host");
   if (host) return `${h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https")}://${host}`;
   return process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+}
+
+/* ------------------------------ password reset ----------------------------- */
+
+const passwordRule = z.string().min(10, "Use at least 10 characters").regex(/[A-Z]/, "Include a capital letter").regex(/[0-9]/, "Include a number");
+
+export interface ResetRequestState { sent?: boolean; error?: string; fieldErrors?: Record<string, string[] | undefined>; demoLink?: string }
+
+/**
+ * Always responds the same way whether or not the email is registered, so the
+ * form can't be used to find out who has an account.
+ */
+export async function requestPasswordReset(_: ResetRequestState, form: FormData): Promise<ResetRequestState> {
+  const parsed = z.object({ email: z.string().trim().toLowerCase().email("Enter a valid email address").max(200) }).safeParse(Object.fromEntries(form));
+  if (!parsed.success) return { fieldErrors: z.flattenError(parsed.error).fieldErrors };
+  const ip = await clientIp();
+  const emailNorm = normalizeEmail(parsed.data.email);
+  if (!rateLimit(`reset-ip:${ip}`, 6, 60 * 60_000).ok) return { error: "Too many requests from this network. Please try again in an hour." };
+  if (!rateLimit(`reset-email:${emailNorm}`, 3, 60 * 60_000).ok) return { sent: true };
+
+  try {
+    const u = await one<{ id: string; email: string; full_name: string; status: string; is_demo: boolean }>(
+      `SELECT id, email, full_name, status, is_demo FROM users WHERE email_normalized = $1`, [emailNorm]);
+    await audit({ actorId: u?.id ?? null, actorEmail: parsed.data.email, action: "PASSWORD_RESET_REQUESTED", metadata: { known: !!u }, ip });
+    if (!u || u.status !== "active") return { sent: true };
+    const token = await createResetToken(u.id);
+    const link = `${await siteOrigin()}/reset-password?token=${token}`;
+    await sendEmail(u.email, "Reset your Billionaire Circle password",
+      `Hello ${u.full_name.split(" ")[0]},\n\nWe received a request to reset your password. Choose a new one here (the link works once and expires in ${RESET_TTL_MINUTES} minutes):\n${link}\n\nIf you didn't ask for this, you can ignore this email — your password won't change.\n\nWe will never ask for your password, PIN or OTP.`);
+    // Without an email provider, only SAMPLE accounts get the link on screen (never real members).
+    if (!emailDeliveryConfigured() && u.is_demo) return { sent: true, demoLink: link };
+    return { sent: true };
+  } catch (e) {
+    if (e instanceof DatabaseUnavailableError) return { error: "Password reset is unavailable right now. Please try again later." };
+    throw e;
+  }
+}
+
+export interface ResetState { error?: string; fieldErrors?: Record<string, string[] | undefined> }
+
+export async function resetPasswordAction(_: ResetState, form: FormData): Promise<ResetState> {
+  const parsed = z
+    .object({ token: z.string().min(20).max(200), password: passwordRule, confirm: z.string() })
+    .refine((d) => d.password === d.confirm, { path: ["confirm"], message: "The two passwords don't match" })
+    .safeParse(Object.fromEntries(form));
+  if (!parsed.success) return { fieldErrors: z.flattenError(parsed.error).fieldErrors };
+  const ip = await clientIp();
+  if (!rateLimit(`reset-submit:${ip}`, 10, 60 * 60_000).ok) return { error: "Too many attempts. Please try again later." };
+
+  const check = await checkResetToken(parsed.data.token);
+  if (!check.ok) return { error: check.reason === "expired" ? "This link has expired. Please request a new one." : "This link has already been used or isn't valid. Please request a new one." };
+  const current = await one<{ password_hash: string }>(`SELECT password_hash FROM users WHERE id = $1`, [check.userId]);
+  if (current && (await bcrypt.compare(parsed.data.password, current.password_hash))) return { fieldErrors: { password: ["Please choose a password you haven't used before"] } };
+
+  const done = await consumeResetToken(parsed.data.token, await bcrypt.hash(parsed.data.password, 12));
+  if (!done) return { error: "This link has already been used or has expired. Please request a new one." };
+  await audit({ actorId: done.userId, actorEmail: done.email, action: "PASSWORD_RESET_COMPLETED", ip });
+  await sendEmail(done.email, "Your Billionaire Circle password was changed",
+    `Your password was just changed and you've been signed out on all devices.\n\nIf this wasn't you, contact us immediately through Help & support.`).catch(() => {});
+  await endSession();
+  redirect("/login?reset=1");
 }
 
 export async function logoutAction() {

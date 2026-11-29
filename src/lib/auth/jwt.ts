@@ -9,6 +9,8 @@ export interface SessionClaims {
   email: string;
   name: string;
   role: Role;
+  /** Issued-at (seconds). Sessions older than the user's last password change are rejected. */
+  iat?: number;
 }
 
 function secret() {
@@ -32,7 +34,7 @@ export async function verifySession(token: string | undefined): Promise<SessionC
   if (!token) return null;
   try {
     const { payload } = await jwtVerify(token, secret(), { issuer: "the-billion-club", audience: "tbc-web" });
-    return { sub: String(payload.sub), email: String(payload.email), name: String(payload.name), role: payload.role as Role };
+    return { sub: String(payload.sub), email: String(payload.email), name: String(payload.name), role: payload.role as Role, iat: payload.iat };
   } catch {
     return null;
   }

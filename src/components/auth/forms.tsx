@@ -1,8 +1,8 @@
 "use client";
 import { useActionState, useState } from "react";
 import Link from "next/link";
-import { Eye, EyeOff, Loader2 } from "lucide-react";
-import { loginAction, type FormState } from "@/lib/auth/actions";
+import { Eye, EyeOff, Loader2, MailCheck } from "lucide-react";
+import { loginAction, requestPasswordReset, resetPasswordAction, type FormState, type ResetRequestState, type ResetState } from "@/lib/auth/actions";
 import { keepValues } from "@/lib/forms";
 
 export const input = "mt-1.5 block w-full rounded-xl border border-navy-200 bg-white px-4 py-3 text-sm text-navy-950 placeholder:text-navy-300 focus:border-navy-900 focus:outline-none focus:ring-4 focus:ring-navy-100";
@@ -42,7 +42,10 @@ export function LoginForm({ next }: { next?: string }) {
         <input name="email" type="email" autoComplete="email" required className={input} aria-invalid={!!state.fieldErrors?.email} />
         <FieldError e={state.fieldErrors?.email} />
       </label>
-      <label className="block text-sm font-medium text-navy-800" htmlFor="password">Password</label>
+      <div className="flex items-baseline justify-between">
+        <label className="block text-sm font-medium text-navy-800" htmlFor="password">Password</label>
+        <Link href="/forgot-password" className="text-sm font-semibold text-navy-700 underline-offset-2 hover:text-navy-950 hover:underline">Forgot password?</Link>
+      </div>
       <div className="!mt-0"><Password name="password" autoComplete="current-password" error={state.fieldErrors?.password} /><FieldError e={state.fieldErrors?.password} /></div>
       <Submit pending={pending}>Sign in securely</Submit>
       <p className="text-center text-sm text-navy-600">New here? <Link href="/join" className="font-semibold text-navy-950 underline-offset-2 hover:underline">Join the waitlist</Link></p>
@@ -50,3 +53,60 @@ export function LoginForm({ next }: { next?: string }) {
   );
 }
 
+
+/* ------------------------------ password reset ----------------------------- */
+
+
+export function ForgotPasswordForm() {
+  const [state, action, pending] = useActionState<ResetRequestState, FormData>(requestPasswordReset, {});
+  if (state.sent) {
+    return (
+      <div role="status" className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-sm text-emerald-900">
+        <p className="flex items-center gap-2 font-semibold"><MailCheck className="h-5 w-5" aria-hidden />Check your email</p>
+        <p className="mt-2 leading-relaxed">If an account exists for that address, we&apos;ve sent a link to reset your password. It works once and expires in 1 hour. Don&apos;t forget to check your spam folder.</p>
+        {state.demoLink && (
+          <a href={state.demoLink} className="mt-4 inline-flex rounded-full bg-emerald-700 px-4 py-2 text-xs font-semibold text-white">Open reset link (demo account — email not set up)</a>
+        )}
+        <p className="mt-4"><Link href="/login" className="font-semibold underline underline-offset-2">Back to sign in</Link></p>
+      </div>
+    );
+  }
+  return (
+    <form action={action} onSubmit={keepValues(action)} className="space-y-5" noValidate>
+      {state.error && <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-critical">{state.error}</p>}
+      <label className="block text-sm font-medium text-navy-800">Email address
+        <input name="email" type="email" autoComplete="email" inputMode="email" required autoFocus className={input} aria-invalid={!!state.fieldErrors?.email} />
+        <FieldError e={state.fieldErrors?.email} />
+      </label>
+      <Submit pending={pending}>Send me a reset link</Submit>
+      <p className="text-center text-sm text-navy-600">Remembered it? <Link href="/login" className="font-semibold text-navy-950 underline-offset-2 hover:underline">Sign in</Link></p>
+    </form>
+  );
+}
+
+export function ResetPasswordForm({ token }: { token: string }) {
+  const [state, action, pending] = useActionState<ResetState, FormData>(resetPasswordAction, {});
+  const fe = state.fieldErrors ?? {};
+  return (
+    <form action={action} onSubmit={keepValues(action)} className="space-y-5" noValidate>
+      <input type="hidden" name="token" value={token} />
+      {state.error && (
+        <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-critical">
+          {state.error} <Link href="/forgot-password" className="font-semibold underline">Get a new link</Link>
+        </p>
+      )}
+      <div>
+        <label className="block text-sm font-medium text-navy-800" htmlFor="password">New password <span className="font-normal text-navy-500">(10+ characters, a capital letter and a number)</span></label>
+        <div className="mt-1"><Password name="password" autoComplete="new-password" error={fe.password} /></div>
+        <FieldError e={fe.password} />
+      </div>
+      <div>
+        <label className="block text-sm font-medium text-navy-800" htmlFor="confirm">Type it again</label>
+        <div className="mt-1"><Password name="confirm" autoComplete="new-password" error={fe.confirm} /></div>
+        <FieldError e={fe.confirm} />
+      </div>
+      <Submit pending={pending}>Save new password</Submit>
+      <p className="text-xs leading-relaxed text-navy-500">For your security, you&apos;ll be signed out on all devices and asked to sign in with your new password.</p>
+    </form>
+  );
+}

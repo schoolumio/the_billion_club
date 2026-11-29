@@ -27,6 +27,7 @@ tests/                 node:test unit tests
 - **Authorisation:** single RBAC matrix (`lib/auth/roles.ts`); enforced at the edge (middleware) *and* in every page/action (`requirePermission`). Auditors are read-only.
 - **Input:** all forms validated with zod; all SQL parameterised; open-redirect protection on `next`.
 - **Abuse:** rate limiting on login, registration and tickets (in-memory; swap for Redis when scaling horizontally); constant-time-style login failure path.
+- **Password reset:** single-use tokens stored only as SHA-256 hashes, 1-hour expiry, newer links cancel older ones, identical response for unknown emails (no account enumeration), per-network and per-email rate limits. A reset sets `password_changed_at`; `requirePermission` rejects any session issued before it, so every device is signed out. On-screen links appear only for sample accounts when email isn't configured.
 - **Audit:** `audit_logs` is append-only — a database trigger rejects UPDATE/DELETE. Logins, failures, registrations, admin views of member data, ticket and alert changes are logged with IP.
 - **Headers:** HSTS, X-Frame-Options DENY, nosniff, Referrer-Policy, Permissions-Policy; `X-Powered-By` removed.
 - **Money:** stored as integer kobo (`bigint`). Contributions are a ledger; status transitions `simulated → reconciled | failed | reversed`.

@@ -3,7 +3,8 @@
 | Feature | Status | Notes |
 |---|---|---|
 | Public website (11 pages) | ✅ Production-ready | Content requires legal review before publication |
-| Registration & sign-in | ✅ Production-ready | Add email/phone verification and MFA before launch |
+| Registration & sign-in | ✅ Production-ready | Add MFA for staff before launch |
+| Password reset ("Forgot password?") | ✅ Production-ready | Needs `RESEND_API_KEY` to email real members; single-use 1-hour links, signs out all devices |
 | Role-based access control | ✅ Production-ready | admin · auditor · support · member |
 | Append-only audit log | ✅ Production-ready | DB-enforced |
 | Member dashboard UI | ✅ Built | Displays **simulated** ledger data |
