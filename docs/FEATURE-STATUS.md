@@ -23,7 +23,7 @@
 | Partnership email | 📝 Placeholder | — |
 | **Waitlist & referrals** | | |
 | Waitlist landing page, registration, attribution | ✅ Production-ready | Add CAPTCHA and SMS OTP before mass campaigns |
-| Email verification | ✅ Built | Needs `RESEND_API_KEY`; otherwise demo links shown in-app |
+| Email verification & security emails | ✅ Production-ready | Branded HTML + text; Admin → Email shows status, log and test button. Needs `RESEND_API_KEY` + verified domain |
 | Referral links, QR, cards, flyers, share buttons | ✅ Production-ready | |
 | Member referral dashboard, levels, appeals, privacy | ✅ Production-ready | |
 | Leaderboard (opt-in names) | ✅ Production-ready | |

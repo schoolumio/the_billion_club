@@ -24,14 +24,15 @@ export function ActionForm({ action, children, submit, className, reset }: { act
   );
 }
 
-export function RefreshButton({ action }: { action: () => Promise<AdminState> }) {
+export function RefreshButton({ action, label = "Recalculate now" }: { action: () => Promise<AdminState>; label?: string }) {
   const [state, run, pending] = useActionState(async () => action(), {} as AdminState);
   return (
     <form action={run} className="flex items-center gap-3">
       <button disabled={pending} className="inline-flex items-center gap-2 rounded-full border border-navy-200 bg-white px-4 py-2 text-xs font-semibold text-navy-800 hover:bg-mist disabled:opacity-60">
-        <RefreshCw className={`h-3.5 w-3.5 ${pending ? "animate-spin" : ""}`} aria-hidden />Recalculate now
+        <RefreshCw className={`h-3.5 w-3.5 ${pending ? "animate-spin" : ""}`} aria-hidden />{label}
       </button>
-      {state.message && <span className="text-xs text-good">{state.message}</span>}
+      {state.message && <span role="status" className="text-xs text-good">{state.message}</span>}
+      {state.error && <span role="alert" className="text-xs text-critical">{state.error}</span>}
     </form>
   );
 }

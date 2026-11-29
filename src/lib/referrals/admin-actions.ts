@@ -177,3 +177,19 @@ export async function togglePromoAction(form: FormData) {
   revalidatePath("/admin/campaigns");
   revalidatePath("/dashboard/promote");
 }
+
+/* ------------------------------ email ------------------------------------- */
+
+export async function sendTestEmailAction(): Promise<AdminState> {
+  const s = await requirePermission("admin:emails");
+  const { rateLimit } = await import("@/lib/rate-limit");
+  if (!rateLimit(`test-email:${s.sub}`, 5, 60 * 60_000).ok) return { error: "You've sent several test emails recently. Please wait a while." };
+  const { sendEmail, emailDeliveryConfigured } = await import("@/lib/mailer");
+  const { testEmail } = await import("@/lib/email/templates");
+  const r = await sendEmail(s.email, testEmail({ name: s.name.split(" ")[0] }));
+  await audit({ actorId: s.sub, actorEmail: s.email, action: "TEST_EMAIL_SENT", metadata: { status: r.status } });
+  revalidatePath("/admin/emails");
+  if (!emailDeliveryConfigured()) return { error: "Email delivery isn't set up yet, so the test was only recorded in the log below." };
+  if (r.status === "failed") return { error: `Resend refused the email — ${r.error}` };
+  return { ok: true, message: `Test email sent to ${s.email}. Check your inbox (and spam folder).` };
+}

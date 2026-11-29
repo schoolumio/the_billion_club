@@ -9,6 +9,7 @@ import { audit } from "@/lib/audit";
 import { rateLimit } from "@/lib/rate-limit";
 import { clientIp, endSession, getSession, startSession } from "./session";
 import { sendEmail, emailDeliveryConfigured } from "@/lib/mailer";
+import { passwordChanged, passwordReset, verifyEmail } from "@/lib/email/templates";
 import { createEmailToken, getConfig, signalHash } from "@/lib/referrals/server";
 import { normalizeEmail, normalizePhone } from "@/lib/referrals/codes";
 import { resolveAttribution } from "@/lib/referrals/attribution";
@@ -161,8 +162,7 @@ export async function joinAction(_: FormState, form: FormData): Promise<FormStat
     const token = await createEmailToken(user!.id);
     const origin = await siteOrigin();
     const link = `${origin}/verify?token=${token}`;
-    await sendEmail(d.email, "Verify your place in The Billionaire Circle",
-      `Welcome to The Billionaire Circle founding community, ${d.fullName.split(" ")[0]}.\n\nPlease verify your email to secure your place on the waitlist:\n${link}\n\nJoining is free. The waitlist is not an investment and does not guarantee any financial return.\n\nIf you did not request this, ignore this email.`);
+    await sendEmail(d.email, verifyEmail({ firstName: d.fullName.split(" ")[0], link }));
     if (!emailDeliveryConfigured()) jar.set("tbc_demo_verify", link, { httpOnly: true, sameSite: "lax", path: "/", maxAge: 60 * 60, secure: process.env.NODE_ENV === "production" });
     jar.delete("tbc_ref");
     jar.delete("tbc_c");
@@ -186,7 +186,7 @@ export async function resendVerification(): Promise<FormState> {
   if (!u || u.email_verified_at) return {};
   const token = await createEmailToken(s.sub);
   const link = `${await siteOrigin()}/verify?token=${token}`;
-  await sendEmail(u.email, "Verify your place in The Billionaire Circle", `Verify your email to secure your place on the waitlist:\n${link}`);
+  await sendEmail(u.email, verifyEmail({ firstName: (await one<{ full_name: string }>(`SELECT full_name FROM users WHERE id = $1`, [s.sub]))?.full_name.split(" ")[0] ?? "there", link }));
   if (!emailDeliveryConfigured()) (await cookies()).set("tbc_demo_verify", link, { httpOnly: true, sameSite: "lax", path: "/", maxAge: 3600, secure: process.env.NODE_ENV === "production" });
   return { error: undefined };
 }
@@ -228,8 +228,7 @@ export async function requestPasswordReset(_: ResetRequestState, form: FormData)
     if (!u || u.status !== "active") return { sent: true };
     const token = await createResetToken(u.id);
     const link = `${await siteOrigin()}/reset-password?token=${token}`;
-    await sendEmail(u.email, "Reset your Billionaire Circle password",
-      `Hello ${u.full_name.split(" ")[0]},\n\nWe received a request to reset your password. Choose a new one here (the link works once and expires in ${RESET_TTL_MINUTES} minutes):\n${link}\n\nIf you didn't ask for this, you can ignore this email — your password won't change.\n\nWe will never ask for your password, PIN or OTP.`);
+    await sendEmail(u.email, passwordReset({ firstName: u.full_name.split(" ")[0], link, minutes: RESET_TTL_MINUTES }));
     // Without an email provider, only SAMPLE accounts get the link on screen (never real members).
     if (!emailDeliveryConfigured() && u.is_demo) return { sent: true, demoLink: link };
     return { sent: true };
@@ -258,8 +257,8 @@ export async function resetPasswordAction(_: ResetState, form: FormData): Promis
   const done = await consumeResetToken(parsed.data.token, await bcrypt.hash(parsed.data.password, 12));
   if (!done) return { error: "This link has already been used or has expired. Please request a new one." };
   await audit({ actorId: done.userId, actorEmail: done.email, action: "PASSWORD_RESET_COMPLETED", ip });
-  await sendEmail(done.email, "Your Billionaire Circle password was changed",
-    `Your password was just changed and you've been signed out on all devices.\n\nIf this wasn't you, contact us immediately through Help & support.`).catch(() => {});
+  const who = await one<{ full_name: string }>(`SELECT full_name FROM users WHERE id = $1`, [done.userId]);
+  await sendEmail(done.email, passwordChanged({ firstName: who?.full_name.split(" ")[0] ?? "there" })).catch(() => {});
   await endSession();
   redirect("/login?reset=1");
 }

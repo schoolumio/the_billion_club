@@ -4,12 +4,12 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { clsx } from "clsx";
 import {
-  Briefcase, Coins, Factory, FlaskConical, Gift, Headset, Landmark, LayoutDashboard, LifeBuoy, LogOut, Megaphone, Menu,
+  Briefcase, Coins, Factory, FlaskConical, Gift, Headset, Landmark, LayoutDashboard, LifeBuoy, LogOut, Mail, Megaphone, Menu,
   MoreHorizontal, ReceiptText, ScrollText, Settings2, ShieldAlert, Sprout, UserRoundCheck, UserSearch, Users, X,
 } from "lucide-react";
 import { Logo, LogoMark } from "@/components/ui/Logo";
 
-const ICONS = { LayoutDashboard, ReceiptText, Briefcase, LifeBuoy, UserRoundCheck, Users, Landmark, Factory, ShieldAlert, ScrollText, Headset, Gift, Megaphone, Sprout, UserSearch, Settings2, Coins };
+const ICONS = { LayoutDashboard, ReceiptText, Briefcase, LifeBuoy, UserRoundCheck, Users, Landmark, Factory, ShieldAlert, ScrollText, Headset, Gift, Megaphone, Sprout, UserSearch, Settings2, Coins, Mail };
 
 export interface NavItem {
   href: string;

@@ -8,7 +8,7 @@
 | `NEXT_PUBLIC_SITE_URL` | yes | Canonical URL for SEO metadata and sitemap |
 | `DB_POOL_MAX` | no | Default 10 |
 | `CRON_SECRET` | yes (for referrals) | Long random string; Vercel Cron sends it automatically |
-| `RESEND_API_KEY` / `EMAIL_FROM` | recommended | Email verification delivery. Without it, verification links show in-app (demo only) |
+| `RESEND_API_KEY` / `EMAIL_FROM` | **required for real members** | Sends confirmation, password-reset and security emails via Resend. Verify your domain in Resend first. `EMAIL_FROM` e.g. `The Billionaire Circle <hello@thebillionairecircle.club>`. Optional `EMAIL_REPLY_TO`. Check status and send a test from Admin → Email. |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` / `TURNSTILE_SECRET_KEY` | recommended | Cloudflare Turnstile bot protection on Join and Forgot password. Without them the widget is hidden and only the honeypot, timing check and rate limits apply. Redeploy after adding (the site key is built into the page). |
 | `SEED_DEMO_DATA` | no | `true` loads demo accounts on deploy when the database is empty |
 

@@ -7,6 +7,7 @@ import { waitlistMetrics } from "@/lib/referrals/admin-queries";
 import { AttentionCard, DemoTag, PageTitle, Panel, Stat, fmtDate } from "@/components/app/ui";
 import { BarChart } from "@/components/charts/BarChart";
 import { formatCount, formatNaira } from "@/lib/finance/model";
+import { emailDeliveryConfigured } from "@/lib/mailer";
 
 const TARGET = 10_000_000;
 const change = (now: number, prev: number) => (prev ? `${now >= prev ? "▲" : "▼"} ${Math.abs(Math.round(((now - prev) / prev) * 100))}% vs previous 7 days` : "First week of data");
@@ -22,6 +23,14 @@ export default async function AdminOverview() {
   return (
     <>
       <PageTitle eyebrow={today} title="Overview" lead={<>Everything at a glance.{w.demo > 0 && <> Includes <strong>{w.demo.toLocaleString("en-NG")} sample members</strong> for testing — they&apos;re never shown publicly.</>}</>} actions={w.demo > 0 ? <DemoTag /> : undefined} />
+
+      {!emailDeliveryConfigured() && can(s.role, "admin:emails") && (
+        <Link href="/admin/emails" className="mb-6 flex items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 transition hover:bg-amber-100/60">
+          <MailWarning className="h-5 w-5 shrink-0" aria-hidden />
+          <span className="flex-1"><strong>Email delivery is off.</strong> Real members can&apos;t confirm their email or reset their password until it&apos;s set up.</span>
+          <ArrowRight className="h-4 w-4 shrink-0" aria-hidden />
+        </Link>
+      )}
 
       {/* NEEDS ATTENTION */}
       <h2 className="mb-3 font-sans text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-navy-500">Needs your attention</h2>

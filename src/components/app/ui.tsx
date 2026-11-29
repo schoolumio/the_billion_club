@@ -91,6 +91,8 @@ const pill: Record<string, { cls: string; Icon: typeof Info; label?: string }> =
   resolved: { cls: "bg-emerald-50 text-emerald-800 ring-emerald-200", Icon: CheckCircle2 },
   complete: { cls: "bg-emerald-50 text-emerald-800 ring-emerald-200", Icon: CheckCircle2 },
   active: { cls: "bg-emerald-50 text-emerald-800 ring-emerald-200", Icon: CheckCircle2 },
+  sent: { cls: "bg-emerald-50 text-emerald-800 ring-emerald-200", Icon: CheckCircle2, label: "Sent" },
+  logged: { cls: "bg-navy-50 text-navy-700 ring-navy-200", Icon: Info, label: "Not sent" },
   pending: { cls: "bg-amber-50 text-amber-800 ring-amber-200", Icon: Clock },
   in_progress: { cls: "bg-amber-50 text-amber-800 ring-amber-200", Icon: Clock, label: "In progress" },
   investigating: { cls: "bg-amber-50 text-amber-800 ring-amber-200", Icon: Clock },

@@ -22,6 +22,7 @@ const NAV: AdminNav[] = [
   { href: "/admin/risk", label: "Fraud & compliance", icon: "ShieldAlert", perm: "admin:risk", section: "Safety", count: "alerts" },
   { href: "/admin/audit", label: "Activity log", icon: "ScrollText", perm: "admin:audit", section: "Safety" },
   { href: "/admin/referral-settings", label: "Referral settings", icon: "Settings2", perm: "admin:referral-config", section: "Settings" },
+  { href: "/admin/emails", label: "Email", icon: "Mail", perm: "admin:emails", section: "Settings" },
 ];
 
 export default async function Layout({ children }: { children: React.ReactNode }) {
