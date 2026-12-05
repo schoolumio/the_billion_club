@@ -44,3 +44,13 @@ git fetch origin backup/before-upgrade-2026-11-24
 git reset --hard FETCH_HEAD
 git push --force-with-lease origin claude/laughing-cerf-56gi3g
 ```
+
+## Reverting the December 2026 brand refresh
+
+The cream-and-coins brand style (Plus Jakarta Sans headlines, gold italic highlights, 3D coin artwork) was added on 5 December 2026. The design before it is kept on the branch `backup/before-rebrand-2026-12-05` (commit `a7f108d`). To go back, point Vercel's production branch at that backup branch, or reset `main`:
+
+```bash
+git fetch origin backup/before-rebrand-2026-12-05
+git reset --hard FETCH_HEAD
+git push --force-with-lease origin HEAD:main
+```

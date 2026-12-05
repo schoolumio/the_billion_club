@@ -5,7 +5,7 @@ export function PolicyLayout({ eyebrow, title, lead, version, sections }: { eyeb
   return (
     <>
       <PageHero eyebrow={eyebrow} title={title} lead={lead}>
-        <div className="flex flex-wrap gap-2"><StatusBadge kind="pending" label="Draft — pending review by Nigerian counsel" /><span className="rounded-full bg-white/10 px-3 py-1 text-xs text-navy-200">{version}</span></div>
+        <div className="flex flex-wrap gap-2"><StatusBadge kind="pending" label="Draft — pending review by Nigerian counsel" /><span className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-navy-700 ring-1 ring-inset ring-cream-line">{version}</span></div>
       </PageHero>
       <section className="bg-white py-16 sm:py-20">
         <div className="container-x grid gap-10 lg:grid-cols-[16rem_1fr]">

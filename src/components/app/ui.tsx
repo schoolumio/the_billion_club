@@ -6,9 +6,9 @@ export function PageTitle({ title, lead, actions, eyebrow }: { title: string; le
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-4 sm:mb-8">
       <div className="min-w-0">
-        {eyebrow && <p className="mb-1.5 text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-gold-700">{eyebrow}</p>}
-        <h1 className="text-2xl font-medium text-navy-950 sm:text-[2rem] sm:leading-tight">{title}</h1>
-        {lead && <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-navy-500">{lead}</p>}
+        {eyebrow && <p className="mb-1.5 text-[0.7rem] font-bold uppercase tracking-[0.16em] text-gold-deep">{eyebrow}</p>}
+        <h1 className="text-[1.75rem] leading-tight text-navy-950 sm:text-[2.4rem] sm:leading-[1.05]">{title}</h1>
+        {lead && <p className="mt-2 max-w-2xl text-sm font-medium leading-relaxed text-navy-500">{lead}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>
@@ -17,11 +17,11 @@ export function PageTitle({ title, lead, actions, eyebrow }: { title: string; le
 
 export function Panel({ title, description, action, children, className }: { title?: ReactNode; description?: ReactNode; action?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <section className={clsx("rounded-2xl border border-navy-100/80 bg-white p-5 shadow-[0_1px_2px_rgba(13,27,43,0.04)] sm:p-6", className)}>
+    <section className={clsx("rounded-3xl border border-navy-100/70 bg-white p-5 shadow-[0_1px_2px_rgba(13,27,43,0.04),0_14px_34px_-28px_rgba(13,27,43,0.25)] sm:p-6", className)}>
       {(title || action) && (
         <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
-            {title && <h2 className="font-sans text-[0.95rem] font-semibold tracking-normal text-navy-950">{title}</h2>}
+            {title && <h2 className="font-sans text-base font-bold tracking-[-0.01em] text-navy-950">{title}</h2>}
             {description && <p className="mt-0.5 text-xs leading-relaxed text-navy-500">{description}</p>}
           </div>
           {action}
@@ -36,9 +36,9 @@ export function Stat({ label, value, hint, tone = "default", icon }: { label: st
   return (
     <div
       className={clsx(
-        "flex min-h-[7.5rem] flex-col rounded-2xl border p-4 shadow-[0_1px_2px_rgba(13,27,43,0.04)] sm:p-5",
+        "flex min-h-[7.5rem] flex-col rounded-3xl border p-4 shadow-[0_1px_2px_rgba(13,27,43,0.04)] sm:p-5",
         tone === "navy" && "border-navy-900 bg-gradient-to-br from-navy-900 to-navy-950 text-white",
-        tone === "gold" && "border-gold-200 bg-gradient-to-br from-gold-50 to-white",
+        tone === "gold" && "border-gold-200 waves",
         tone === "default" && "border-navy-100/80 bg-white",
       )}
     >
@@ -71,7 +71,7 @@ export function AttentionCard({ href, label, count, hint, tone = "gold", icon }:
     <a
       href={href}
       className={clsx(
-        "group flex items-center gap-4 rounded-2xl border p-4 transition hover:-translate-y-0.5 hover:shadow-md",
+        "group flex items-center gap-4 rounded-3xl border p-4 transition hover:-translate-y-0.5 hover:shadow-md",
         quiet ? "border-navy-100 bg-white" : tone === "red" ? "border-red-200 bg-red-50/60" : tone === "navy" ? "border-navy-200 bg-navy-50" : "border-gold-200 bg-gold-50/70",
       )}
     >

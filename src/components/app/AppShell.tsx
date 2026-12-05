@@ -101,7 +101,7 @@ export function AppShell({ nav, user, area, children, logout, switchLink, action
   );
 
   return (
-    <div className="min-h-dvh bg-[#f4f6f9]">
+    <div className="min-h-dvh bg-[#f8f5ec]">
       <aside className="fixed bottom-0 left-0 top-0 z-40 hidden w-[17rem] bg-navy-950 lg:block">{sidebar}</aside>
       {open && (
         <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
@@ -111,19 +111,19 @@ export function AppShell({ nav, user, area, children, logout, switchLink, action
       )}
 
       <div className="lg:pl-[17rem]">
-        <header className="sticky top-0 z-30 border-b border-navy-100/80 bg-white/90 backdrop-blur-xl">
+        <header className="sticky top-0 z-30 border-b border-cream-line bg-white/90 backdrop-blur-xl">
           <div className="flex h-16 items-center gap-3 px-4 sm:px-8">
             <button className={clsx("rounded-lg p-2 text-navy-800 hover:bg-navy-50 lg:hidden", bottom.length && "hidden")} onClick={() => setOpen(true)} aria-label="Open menu"><Menu className="h-5 w-5" /></button>
             <Link href="/" className={clsx("lg:hidden", !bottom.length && "hidden")} aria-label="Home"><LogoMark className="h-9 w-9" /></Link>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold text-navy-950">{hello}, {first}</p>
+              <p className="truncate text-[0.95rem] font-extrabold tracking-[-0.01em] text-navy-950">{hello}, {first}</p>
               <p className="hidden truncate text-xs text-navy-500 sm:block">{current?.label ?? area}</p>
             </div>
             <span className="hidden items-center gap-1.5 rounded-full bg-violet-50 px-3 py-1 text-xs font-semibold text-violet-800 ring-1 ring-inset ring-violet-200 sm:inline-flex" title="Sample data — no real money is processed">
               <FlaskConical className="h-3 w-3" aria-hidden /> Demo version
             </span>
             {action && (
-              <Link href={action.href} className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-gold-500 px-4 py-2 text-sm font-semibold text-navy-950 shadow-[0_6px_18px_-10px_rgba(212,175,55,0.9)] transition hover:bg-gold-400">
+              <Link href={action.href} className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-gold-500 px-4 py-2 text-sm font-bold text-navy-950 shadow-[0_6px_18px_-10px_rgba(212,175,55,0.9)] transition hover:bg-gold-400">
                 <Gift className="h-4 w-4" aria-hidden />{action.label}
               </Link>
             )}

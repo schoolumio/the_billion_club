@@ -34,17 +34,16 @@ export function Header() {
   const solid = scrolled || open;
   const link = (active: boolean) =>
     clsx(
-      "whitespace-nowrap rounded-full px-3 py-2 text-[0.85rem] font-medium transition-colors",
-      solid ? "text-navy-700 hover:bg-navy-50 hover:text-navy-950" : "text-white/80 hover:bg-white/10 hover:text-white",
-      active && (solid ? "text-navy-950" : "text-white"),
+      "whitespace-nowrap rounded-full px-3 py-2 text-[0.88rem] font-semibold text-navy-700 transition-colors hover:bg-navy-950/5 hover:text-navy-950",
+      active && "bg-navy-950/5 text-navy-950",
     );
   const moreActive = NAV_MORE.some((n) => n.href === path);
 
   return (
-    <header className={clsx("fixed inset-x-0 top-0 z-50 transition-all duration-500", solid ? "bg-white/95 shadow-[0_1px_0_rgba(11,24,52,0.08)] backdrop-blur-xl" : "bg-transparent")}>
+    <header className={clsx("fixed inset-x-0 top-0 z-50 transition-all duration-500", solid ? "bg-cream/95 shadow-[0_1px_0_rgba(11,24,52,0.08)] backdrop-blur-xl" : "bg-transparent")}>
       <div className="mx-auto flex h-[4.5rem] w-full max-w-[88rem] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <Link href="/" aria-label="The Billionaire Circle — home" className="min-w-0 shrink">
-          <Logo tone={solid ? "dark" : "light"} compactOnMobile />
+          <Logo tone="dark" compactOnMobile />
         </Link>
 
         <nav aria-label="Primary" className="hidden xl:block">
@@ -72,15 +71,15 @@ export function Header() {
         </nav>
 
         <div className="flex shrink-0 items-center gap-2">
-          <Link href="/login" className={clsx("hidden whitespace-nowrap rounded-full px-4 py-2.5 text-sm font-semibold transition md:inline-flex", solid ? "text-navy-900 hover:bg-navy-50" : "text-white hover:bg-white/10")}>
+          <Link href="/login" className="hidden whitespace-nowrap rounded-full border-[1.5px] border-navy-950 px-4 py-2 text-sm font-bold text-navy-950 transition hover:bg-navy-950 hover:text-white md:inline-flex">
             Sign in
           </Link>
-          <Link href="/join" className="inline-flex items-center whitespace-nowrap rounded-full bg-gold-500 px-4 py-2.5 text-sm font-semibold text-navy-950 shadow-[0_6px_20px_-10px_rgba(200,154,36,0.9)] transition hover:bg-gold-400 sm:px-5">
+          <Link href="/join" className="inline-flex items-center whitespace-nowrap rounded-full bg-navy-950 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-navy-800 sm:px-5">
             <span className="sm:hidden">Join</span><span className="hidden sm:inline">Join the waitlist</span>
           </Link>
           <button
             type="button"
-            className={clsx("inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full xl:hidden", solid ? "text-navy-900 hover:bg-navy-50" : "text-white hover:bg-white/10")}
+            className={clsx("inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full xl:hidden", "text-navy-900 hover:bg-navy-950/5")}
             aria-expanded={open}
             aria-controls="mobile-nav"
             aria-label={open ? "Close menu" : "Open menu"}
@@ -92,16 +91,16 @@ export function Header() {
       </div>
 
       {open && (
-        <nav id="mobile-nav" aria-label="Mobile" className="max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-t border-navy-100 bg-white xl:hidden">
+        <nav id="mobile-nav" aria-label="Mobile" className="max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-t border-cream-line bg-cream xl:hidden">
           <ul className="mx-auto grid w-full max-w-[88rem] gap-1 px-4 py-4 sm:px-6">
             {[...NAV, ...NAV_MORE].map((n) => (
               <li key={n.href}>
-                <Link href={n.href} aria-current={path === n.href ? "page" : undefined} className={clsx("block rounded-xl px-3 py-3 text-base font-medium text-navy-800 hover:bg-navy-50", path === n.href && "bg-navy-50")}>{n.label}</Link>
+                <Link href={n.href} aria-current={path === n.href ? "page" : undefined} className={clsx("block rounded-xl px-3 py-3 text-base font-semibold text-navy-800 hover:bg-navy-950/5", path === n.href && "bg-navy-950/5")}>{n.label}</Link>
               </li>
             ))}
             <li className="mt-3 grid grid-cols-2 gap-2 border-t border-navy-100 pt-4">
-              <Link href="/login" className="whitespace-nowrap rounded-full border border-navy-200 px-4 py-3 text-center text-sm font-semibold text-navy-900">Sign in</Link>
-              <Link href="/join" className="whitespace-nowrap rounded-full bg-gold-500 px-4 py-3 text-center text-sm font-semibold text-navy-950">Join the waitlist</Link>
+              <Link href="/login" className="whitespace-nowrap rounded-full border-[1.5px] border-navy-950 px-4 py-3 text-center text-sm font-bold text-navy-950">Sign in</Link>
+              <Link href="/join" className="whitespace-nowrap rounded-full bg-navy-950 px-4 py-3 text-center text-sm font-bold text-white">Join the waitlist</Link>
             </li>
           </ul>
         </nav>

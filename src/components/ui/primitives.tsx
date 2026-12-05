@@ -2,13 +2,14 @@ import Link from "next/link";
 import { clsx } from "clsx";
 import type { ComponentProps, ReactNode } from "react";
 import { ArrowRight, FlaskConical, Hourglass, Lightbulb, Target, ShieldCheck } from "lucide-react";
+import { Coin, Gem } from "@/components/ui/Decor";
 
 export function Eyebrow({ children, tone = "gold", className }: { children: ReactNode; tone?: "gold" | "navy" | "light"; className?: string }) {
   return (
     <p
       className={clsx(
-        "inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em]",
-        tone === "gold" && "text-gold-700",
+        "inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em]",
+        tone === "gold" && "text-gold-deep",
         tone === "navy" && "text-navy-500",
         tone === "light" && "text-gold-300",
         className,
@@ -38,18 +39,18 @@ export function SectionHeading({
   return (
     <div className={clsx("max-w-3xl", align === "center" && "mx-auto text-center", className)}>
       {eyebrow && <Eyebrow tone={tone === "light" ? "light" : "gold"} className={align === "center" ? "justify-center" : ""}>{eyebrow}</Eyebrow>}
-      <h2 className={clsx("mt-4 text-3xl font-medium leading-[1.1] sm:text-4xl lg:text-[2.75rem]", tone === "light" ? "text-white" : "text-navy-950")}>{title}</h2>
-      {lead && <p className={clsx("mt-5 text-base leading-relaxed sm:text-lg", tone === "light" ? "text-navy-200" : "text-navy-600")}>{lead}</p>}
+      <h2 className={clsx("mt-4 text-[2rem] leading-[1.02] sm:text-[2.6rem] lg:text-[3.25rem]", tone === "light" ? "on-dark text-white" : "text-navy-950")}>{title}</h2>
+      {lead && <p className={clsx("mt-5 text-base font-medium leading-relaxed sm:text-lg", tone === "light" ? "text-navy-200" : "text-navy-600")}>{lead}</p>}
     </div>
   );
 }
 
 type BtnVariant = "gold" | "navy" | "outline" | "outline-light" | "ghost";
 const btn: Record<BtnVariant, string> = {
-  gold: "bg-gold-500 text-navy-950 hover:bg-gold-400 shadow-[0_8px_30px_-12px_rgba(200,154,36,0.8)]",
-  navy: "bg-navy-900 text-white hover:bg-navy-800",
-  outline: "border border-navy-200 text-navy-900 hover:border-navy-900 bg-white",
-  "outline-light": "border border-white/25 text-white hover:bg-white/10",
+  gold: "bg-gold-500 text-navy-950 hover:bg-gold-400 shadow-[0_10px_28px_-12px_rgba(166,127,18,0.85)]",
+  navy: "bg-navy-950 text-white hover:bg-navy-800",
+  outline: "border-[1.5px] border-navy-950 text-navy-950 hover:bg-navy-950 hover:text-white bg-transparent",
+  "outline-light": "border-[1.5px] border-white/40 text-white hover:bg-white/10",
   ghost: "text-navy-800 hover:text-navy-950 hover:bg-navy-50",
 };
 
@@ -57,7 +58,7 @@ export function LinkButton({ href, variant = "gold", arrow, className, children,
   return (
     <Link
       href={href}
-      className={clsx("group inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition-all duration-300", btn[variant], className)}
+      className={clsx("group inline-flex items-center justify-center gap-2 rounded-full px-6 py-3.5 text-[0.95rem] font-bold transition-all duration-300", btn[variant], className)}
       {...rest}
     >
       {children}
@@ -69,7 +70,7 @@ export function LinkButton({ href, variant = "gold", arrow, className, children,
 export function Button({ variant = "gold", className, ...rest }: ComponentProps<"button"> & { variant?: BtnVariant }) {
   return (
     <button
-      className={clsx("inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition-all disabled:cursor-not-allowed disabled:opacity-60", btn[variant], className)}
+      className={clsx("inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-bold transition-all disabled:cursor-not-allowed disabled:opacity-60", btn[variant], className)}
       {...rest}
     />
   );
@@ -101,7 +102,7 @@ export function StatusBadge({ kind, label, className }: { kind: StatusKind; labe
 
 export function Card({ className, children, ...rest }: ComponentProps<"div">) {
   return (
-    <div className={clsx("rounded-2xl border border-navy-100 bg-white p-6 shadow-[0_1px_2px_rgba(11,24,52,0.04),0_12px_40px_-24px_rgba(11,24,52,0.18)]", className)} {...rest}>
+    <div className={clsx("rounded-3xl border border-navy-100/80 bg-white p-6 shadow-[0_1px_2px_rgba(11,24,52,0.04),0_16px_40px_-26px_rgba(11,24,52,0.22)]", className)} {...rest}>
       {children}
     </div>
   );
@@ -109,13 +110,16 @@ export function Card({ className, children, ...rest }: ComponentProps<"div">) {
 
 export function PageHero({ eyebrow, title, lead, children }: { eyebrow: string; title: ReactNode; lead: ReactNode; children?: ReactNode }) {
   return (
-    <section className="relative overflow-hidden bg-navy-950 pb-20 pt-32 text-white sm:pb-24 sm:pt-40">
-      <div className="grid-bg absolute inset-0 [mask-image:radial-gradient(ellipse_at_top,black,transparent_75%)]" aria-hidden />
-      <div className="absolute -right-40 -top-40 h-[32rem] w-[32rem] rounded-full bg-gold-500/10 blur-3xl" aria-hidden />
+    <section className="waves relative overflow-hidden pb-16 pt-32 sm:pb-24 sm:pt-40">
+      <div className="pointer-events-none absolute inset-y-0 right-0 hidden w-[34rem] md:block" aria-hidden>
+        <Coin tone="navy" size={230} className="right-[4%] top-[26%] animate-float" />
+        <Coin tone="gold" size={150} className="right-[38%] top-[52%] animate-float [animation-delay:1.5s]" />
+        <Gem size={70} style={{ right: "44%", top: "24%" }} />
+      </div>
       <div className="container-x relative">
-        <Eyebrow tone="light">{eyebrow}</Eyebrow>
-        <h1 className="mt-5 max-w-4xl animate-fade-up text-4xl font-medium leading-[1.05] sm:text-5xl lg:text-6xl">{title}</h1>
-        <p className="mt-6 max-w-2xl animate-fade-up text-lg leading-relaxed text-navy-200 [animation-delay:120ms]">{lead}</p>
+        <Eyebrow>{eyebrow}</Eyebrow>
+        <h1 className="mt-5 max-w-3xl animate-fade-up text-[2.6rem] leading-[0.98] text-navy-950 sm:text-6xl lg:text-[4.5rem]">{title}</h1>
+        <p className="mt-6 max-w-2xl animate-fade-up text-lg font-medium leading-relaxed text-navy-600 [animation-delay:120ms]">{lead}</p>
         {children && <div className="mt-8 animate-fade-up [animation-delay:200ms]">{children}</div>}
       </div>
     </section>

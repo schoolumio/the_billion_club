@@ -51,7 +51,7 @@ export default async function MemberHome({ searchParams }: { searchParams: Promi
 
       {/* HERO */}
       <section className="relative mb-6 overflow-hidden rounded-3xl bg-navy-950 text-white">
-        <div className="grid-bg absolute inset-0 opacity-60 [mask-image:radial-gradient(ellipse_at_top_right,black,transparent_70%)]" aria-hidden />
+        <div className="waves-dark absolute inset-0 opacity-60 [mask-image:radial-gradient(ellipse_at_top_right,black,transparent_70%)]" aria-hidden />
         <div className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-gold-500/15 blur-3xl" aria-hidden />
         <div className="relative grid gap-8 p-6 sm:p-8 lg:grid-cols-[1.25fr_1fr] lg:items-center">
           <div>

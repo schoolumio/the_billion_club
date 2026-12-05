@@ -52,55 +52,53 @@ export default async function Join({ searchParams }: { searchParams: Promise<{ r
       {linkRef && <ClickBeacon code={linkRef} channel={campaign || "link"} />}
 
       {/* HERO + FORM */}
-      <section className="relative overflow-hidden bg-[#0d1b2b] pb-16 pt-28 text-white sm:pt-36">
-        <div className="grid-bg absolute inset-0 [mask-image:radial-gradient(ellipse_at_top,black,transparent_75%)]" aria-hidden />
-        <div className="absolute -right-40 top-10 h-[30rem] w-[30rem] rounded-full bg-[#d4af37]/10 blur-3xl" aria-hidden />
+      <section className="waves relative overflow-hidden pb-16 pt-28 text-navy-950 sm:pt-36">
         <div className="container-x relative grid gap-12 lg:grid-cols-[1.05fr_1fr] lg:items-start">
           <div className="lg:sticky lg:top-28">
-            <Eyebrow tone="light">Founding community · Free to join</Eyebrow>
-            <h1 className="mt-5 animate-fade-up text-[2.4rem] font-medium uppercase leading-[1.02] tracking-tight sm:text-5xl lg:text-[3.6rem]">
+            <Eyebrow>Founding community · Free to join</Eyebrow>
+            <h1 className="mt-5 animate-fade-up text-[2.5rem] leading-[0.98] sm:text-[3.4rem] lg:text-[4rem]">
               Be part of the movement that <span className="gold-text">builds wealth together.</span>
             </h1>
-            <p className="mt-6 max-w-xl text-lg leading-relaxed text-navy-200">
+            <p className="mt-6 max-w-xl text-lg font-medium leading-relaxed text-navy-600">
               Join The Billionaire Circle founding community today. Get your own invite link, bring the people you trust, and help build something Nigeria has never seen before.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <LinkButton href="#join" arrow>Join the waitlist</LinkButton>
-              <LinkButton href="#invite" variant="outline-light">Invite your circle</LinkButton>
+              <LinkButton href="#invite" variant="outline">Invite your circle</LinkButton>
             </div>
 
-            <div className="mt-10 rounded-3xl border border-white/10 bg-white/[0.04] p-6">
+            <div className="mt-10 rounded-3xl border border-cream-line bg-white p-6 shadow-[0_16px_40px_-26px_rgba(11,24,52,0.25)]">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-gold-300">People who have joined</p>
+                <p className="text-xs font-bold uppercase tracking-[0.18em] text-gold-deep">People who have joined</p>
                 <StatusBadge kind="target" label="Goal: 10,000,000" />
               </div>
               <p className="mt-3 font-display text-4xl tabular">{verified === null ? "—" : formatCount(verified)}</p>
-              <div className="mt-4 h-2.5 overflow-hidden rounded-full bg-white/10" role="progressbar" aria-valuemin={0} aria-valuemax={TARGET} aria-valuenow={verified ?? 0} aria-label="Progress towards 10 million verified members">
+              <div className="mt-4 h-2.5 overflow-hidden rounded-full bg-navy-50" role="progressbar" aria-valuemin={0} aria-valuemax={TARGET} aria-valuenow={verified ?? 0} aria-label="Progress towards 10 million verified members">
                 <div className="h-full rounded-full bg-gradient-to-r from-[#b8942c] to-[#f5d06a]" style={{ width: `${Math.max(pct, verified ? 0.6 : 0)}%` }} />
               </div>
-              <p className="mt-3 text-xs text-navy-300">
+              <p className="mt-3 text-xs text-navy-500">
                 {verified === null ? "The live count isn’t available right now." : <>Real people who have confirmed their email{progress?.asOf ? ` · updated ${new Date(progress.asOf).toLocaleString("en-NG", { hour: "2-digit", minute: "2-digit", day: "numeric", month: "short" })}` : ""}. We never count unconfirmed sign-ups or sample data.</>}
               </p>
             </div>
 
-            <ul className="mt-8 grid gap-3 text-sm text-navy-200 sm:grid-cols-2">
+            <ul className="mt-8 grid gap-3 text-sm font-medium text-navy-700 sm:grid-cols-2">
               {[[ShieldCheck, "100% free — we never ask for payment to join"], [Lock, "Not an investment. No promised returns."], [BadgeCheck, "Your own invite link the moment you join"], [Users, "Only real, confirmed people count"]].map(([I, t]) => {
                 const Icon = I as typeof ShieldCheck;
-                return <li key={t as string} className="flex gap-2.5"><Icon className="mt-0.5 h-4 w-4 shrink-0 text-gold-300" aria-hidden />{t as string}</li>;
+                return <li key={t as string} className="flex gap-2.5"><Icon className="mt-0.5 h-4 w-4 shrink-0 text-gold-deep" aria-hidden />{t as string}</li>;
               })}
             </ul>
           </div>
 
-          <div id="join" className="scroll-mt-28 rounded-[1.75rem] bg-white p-6 text-navy-950 shadow-2xl shadow-black/30 sm:p-8">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-gold-700">Claim your place</p>
-            <h2 className="mt-2 text-2xl font-medium">Join the founding community</h2>
+          <div id="join" className="scroll-mt-28 rounded-[1.75rem] bg-white p-6 text-navy-950 shadow-[0_30px_60px_-30px_rgba(13,27,43,0.45)] ring-1 ring-cream-line sm:p-8">
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-gold-deep">Claim your place</p>
+            <h2 className="mt-2 text-2xl">Join the founding community</h2>
             <p className="mt-1 text-sm text-navy-500">It takes about a minute. Your invite link is ready the moment you join.</p>
             {referralsPaused && <p className="mt-4 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900">Referral credit is paused for now. You can still join, but invite codes won’t be counted.</p>}
             <div className="mt-6"><JoinForm prefill={prefill} linkRef={linkRef} campaign={campaign} inviter={inviter ? maskName(inviter.full_name) : null} /></div>
           </div>
         </div>
         <div className="container-x relative mt-12 hidden lg:block">
-          <a href="#how" className="mx-auto flex w-fit items-center gap-2 text-xs font-medium uppercase tracking-[0.2em] text-navy-300 hover:text-white">How it works <ArrowDown className="h-3.5 w-3.5 animate-bounce" aria-hidden /></a>
+          <a href="#how" className="mx-auto flex w-fit items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-navy-500 hover:text-navy-950">How it works <ArrowDown className="h-3.5 w-3.5 animate-bounce" aria-hidden /></a>
         </div>
       </section>
 

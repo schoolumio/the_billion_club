@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowDown, Award, BadgeCheck, Briefcase, Building2, Eye, FileSearch, Landmark, Link2, Scale, Share2, ShieldCheck, Sprout, Trophy, UserPlus, Users } from "lucide-react";
+import { ArrowRight, Award, BadgeCheck, Briefcase, Building2, Eye, FileSearch, Landmark, Link2, Scale, Share2, ShieldCheck, Sprout, Trophy, UserPlus, Users } from "lucide-react";
 import { Card, Eyebrow, LinkButton, SectionHeading, StatusBadge, Callout } from "@/components/ui/primitives";
 import { Reveal } from "@/components/ui/Reveal";
+import { Coin, Gem } from "@/components/ui/Decor";
 import { EcosystemDiagram } from "@/components/home/EcosystemDiagram";
 import { AllocationChart } from "@/components/charts/AllocationChart";
 import { ADOPTED, runModel, formatCount, formatNaira, formatOdds } from "@/lib/finance/model";
@@ -32,75 +33,75 @@ export default async function Home() {
   return (
     <>
       {/* HERO */}
-      <section className="relative overflow-hidden bg-navy-950 pt-28 text-white sm:pt-36">
-        <div className="grid-bg absolute inset-0 [mask-image:radial-gradient(ellipse_at_center,black_20%,transparent_75%)]" aria-hidden />
-        <div className="absolute left-1/2 top-[-20rem] h-[44rem] w-[44rem] -translate-x-1/2 rounded-full bg-navy-600/30 blur-3xl" aria-hidden />
-        <div className="absolute -right-32 bottom-0 h-[28rem] w-[28rem] rounded-full bg-gold-500/10 blur-3xl" aria-hidden />
-
-        <div className="container-x relative grid gap-14 pb-20 lg:grid-cols-[1.25fr_1fr] lg:items-center lg:pb-28">
+      <section className="waves relative overflow-hidden pt-28 sm:pt-36">
+        <div className="container-x relative grid gap-12 pb-16 lg:grid-cols-[1.2fr_1fr] lg:items-center lg:pb-24">
           <div>
             <div className="animate-fade-up">
-              <Eyebrow tone="light">Nigeria&apos;s community wealth movement</Eyebrow>
+              <span className="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-navy-900 ring-1 ring-inset ring-cream-line">
+                <span className="h-2 w-2 rounded-full bg-good" aria-hidden />Founding waitlist is open · free to join
+              </span>
             </div>
-            <h1 className="mt-6 animate-fade-up text-[2.6rem] font-medium leading-[1.02] [animation-delay:80ms] sm:text-6xl lg:text-[4.6rem]">
-              10 million people.
+            <h1 className="mt-6 animate-fade-up text-[3.1rem] leading-[0.95] text-navy-950 [animation-delay:80ms] sm:text-[4.6rem] lg:text-[5.4rem]">
+              ₦100 a day.
               <br />
-              One shared vision.
-              <br />
-              <span className="gold-text">A new generation of wealth.</span>
+              <span className="gold-text">10 million</span> of us.
             </h1>
-            <p className="mt-7 max-w-xl animate-fade-up text-lg leading-relaxed text-navy-200 [animation-delay:160ms]">
-              ₦100 a day. 10 million people. 30 life-changing winners every month — and new businesses that create jobs for
-              everyone else. Join the founding community free, today.
+            <p className="mt-7 max-w-xl animate-fade-up text-lg font-medium leading-relaxed text-navy-600 [animation-delay:160ms] sm:text-xl">
+              One small daily amount. One very big circle. 30 life-changing winners every month — and new businesses that create jobs for everyone else.
             </p>
             <div className="mt-9 flex animate-fade-up flex-col gap-3 [animation-delay:240ms] sm:flex-row">
               <LinkButton href="/join" variant="gold" arrow>Join the waitlist — free</LinkButton>
-              <LinkButton href="#movement" variant="outline-light">See how it works</LinkButton>
+              <LinkButton href="#movement" variant="outline">See how it works</LinkButton>
             </div>
-            <p className="mt-8 flex max-w-xl animate-fade-up items-start gap-2 text-xs leading-relaxed text-navy-300 [animation-delay:320ms]">
-              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-gold-300" aria-hidden />
+            <p className="mt-8 flex max-w-xl animate-fade-up items-start gap-2 text-xs font-medium leading-relaxed text-navy-500 [animation-delay:320ms]">
+              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-gold-deep" aria-hidden />
               We haven&apos;t launched yet. We are not taking any money, no one has won anything yet, and we won&apos;t start until we are fully licensed.
             </p>
           </div>
 
-          {/* Ambition panel */}
+          {/* Coins + live counter card */}
           <div className="relative animate-fade-up [animation-delay:200ms]">
-            <div className="absolute -inset-4 rounded-[2rem] bg-gradient-to-br from-gold-400/20 via-transparent to-navy-400/10 blur-2xl" aria-hidden />
-            <div className="relative overflow-hidden rounded-[1.75rem] border border-white/10 bg-gradient-to-b from-white/[0.08] to-white/[0.02] p-6 backdrop-blur-xl sm:p-8">
-              <div className="flex items-center justify-between">
-                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-gold-300">The plan at full size</p>
-                <StatusBadge kind="target" label="Targets — not yet reached" />
-              </div>
-              <dl className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-2xl bg-white/10">
-                {targets.map((t) => (
-                  <div key={t.label} className="bg-navy-950/80 p-4 sm:p-5">
-                    <dt className="text-[0.7rem] uppercase tracking-wider text-navy-300">{t.label}</dt>
-                    <dd className="mt-2 font-display text-2xl text-white tabular sm:text-3xl">{t.value}</dd>
-                    <dd className="mt-1 text-[0.7rem] text-navy-400">{t.note}</dd>
-                  </div>
-                ))}
-              </dl>
-              <div className="mt-6 rounded-2xl border border-gold-400/25 bg-gold-500/[0.07] p-5">
-                <div className="flex items-baseline justify-between gap-3">
-                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gold-300">Joined so far · live</p>
-                  <Link href="/join" className="text-xs font-semibold text-gold-200 underline-offset-2 hover:underline">Join →</Link>
+            <div className="relative mx-auto h-[19rem] max-w-md sm:h-[24rem]" aria-hidden>
+              <Coin tone="navy" size={250} className="right-0 top-2 hidden animate-float sm:flex" />
+              <Coin tone="navy" size={190} className="right-0 top-2 animate-float sm:hidden" />
+              <Coin tone="gold" size={180} label="100" className="left-[8%] top-[42%] hidden animate-float [animation-delay:1.2s] sm:flex" />
+              <Coin tone="gold" size={140} label="100" className="left-[6%] top-[40%] animate-float [animation-delay:1.2s] sm:hidden" />
+              <Gem size={84} style={{ left: "14%", top: "4%" }} />
+              <Gem size={44} style={{ right: "6%", bottom: "2%", transform: "rotate(18deg)" }} />
+            </div>
+            <div className="relative -mt-6 rounded-3xl bg-white p-5 shadow-[0_24px_50px_-28px_rgba(13,27,43,0.45)] ring-1 ring-cream-line sm:p-6">
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-[0.16em] text-gold-deep">Joined so far · live</p>
+                  <p className="mt-1 font-display text-3xl text-navy-950 tabular">
+                    {verified === null ? "—" : formatCount(verified)} <span className="text-base font-semibold tracking-normal text-navy-500">verified people</span>
+                  </p>
                 </div>
-                <p className="mt-2 font-display text-3xl text-white tabular">
-                  {verified === null ? "—" : formatCount(verified)} <span className="text-base text-navy-300">verified people</span>
-                </p>
-                <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/10" role="progressbar" aria-valuemin={0} aria-valuemax={TARGET} aria-valuenow={verified ?? 0} aria-label="Progress towards 10 million verified waitlist members">
-                  <div className="h-full rounded-full bg-gradient-to-r from-gold-600 to-gold-300" style={{ width: `${Math.max(pct, verified ? 0.8 : 0)}%` }} />
-                </div>
-                <p className="mt-3 text-xs leading-relaxed text-navy-300">Only real people who have confirmed their email are counted. The numbers above are goals — we&apos;ll publish real, audited results once we launch.</p>
+                <Link href="/join" aria-label="Join the waitlist" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gold-500 text-navy-950 transition hover:bg-gold-400"><ArrowRight className="h-5 w-5" aria-hidden /></Link>
               </div>
+              <div className="mt-4 h-2 overflow-hidden rounded-full bg-navy-50" role="progressbar" aria-valuemin={0} aria-valuemax={TARGET} aria-valuenow={verified ?? 0} aria-label="Progress towards 10 million verified waitlist members">
+                <div className="h-full rounded-full bg-gradient-to-r from-gold-600 to-gold-300" style={{ width: `${Math.max(pct, verified ? 0.8 : 0)}%` }} />
+              </div>
+              <p className="mt-3 text-xs leading-relaxed text-navy-500">Only real people who have confirmed their email are counted.</p>
             </div>
           </div>
         </div>
 
-        <div className="container-x relative pb-10">
-          <a href="#movement" className="mx-auto flex w-fit items-center gap-2 text-xs font-medium uppercase tracking-[0.2em] text-navy-300 hover:text-white">
-            Scroll to learn more <ArrowDown className="h-3.5 w-3.5 animate-bounce" aria-hidden />
-          </a>
+        {/* The plan at full size */}
+        <div className="container-x relative pb-12">
+          <div className="flex flex-wrap items-center gap-3">
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-navy-500">The plan at full size</p>
+            <StatusBadge kind="target" label="Targets — not yet reached" />
+          </div>
+          <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-6 lg:grid-cols-4">
+            {targets.map((t) => (
+              <div key={t.label}>
+                <dd className="font-display text-3xl text-navy-950 tabular sm:text-4xl">{t.value}</dd>
+                <dt className="mt-1 text-sm font-semibold text-navy-700">{t.label}</dt>
+                <dd className="text-xs text-navy-500">{t.note}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </section>
 
@@ -126,7 +127,7 @@ export default async function Home() {
         <div className="container-x">
           <SectionHeading
             eyebrow="The idea"
-            title={<>Small on your own. <span className="text-gold-600">Unstoppable together.</span></>}
+            title={<>Small on your own. <span className="gold-text">Unstoppable together.</span></>}
             lead="Almost anyone can spare ₦100. When 10 million people do it together, it adds up to ₦1 billion a day — owned by Nigerians, working for Nigerians, and run in the open."
           />
           <Reveal className="mt-14">
@@ -190,7 +191,7 @@ export default async function Home() {
 
       {/* FOUNDING COMMUNITY */}
       <section className="relative overflow-hidden bg-navy-950 py-24 text-white sm:py-28">
-        <div className="grid-bg absolute inset-0 opacity-50 [mask-image:radial-gradient(ellipse_at_top_right,black,transparent_70%)]" aria-hidden />
+        <div className="waves-dark absolute inset-0 opacity-50 [mask-image:radial-gradient(ellipse_at_top_right,black,transparent_70%)]" aria-hidden />
         <div className="container-x relative grid gap-12 lg:grid-cols-[1fr_1.15fr] lg:items-center">
           <div>
             <SectionHeading tone="light" eyebrow="Join the founding community" title={<>10 million people. <span className="gold-text">One invitation at a time.</span></>} lead="Right now, we’re building the community. Join free, get your own invite link, and bring the people you trust. Every real person counts." />
@@ -243,7 +244,7 @@ export default async function Home() {
 
       {/* ECOSYSTEM */}
       <section className="relative overflow-hidden bg-navy-950 py-24 text-white sm:py-32">
-        <div className="grid-bg absolute inset-0 opacity-60 [mask-image:radial-gradient(ellipse_at_center,black,transparent_70%)]" aria-hidden />
+        <div className="waves-dark absolute inset-0 opacity-60 [mask-image:radial-gradient(ellipse_at_center,black,transparent_70%)]" aria-hidden />
         <div className="container-x relative">
           <SectionHeading tone="light" eyebrow="How it all connects" title="Wealth that keeps creating wealth." lead="Tap any step to see what happens — and where the money goes." />
           <div className="mt-14"><EcosystemDiagram /></div>
