@@ -113,7 +113,7 @@ export function PageHero({ eyebrow, title, lead, children }: { eyebrow: string; 
     <section className="waves relative overflow-hidden pb-16 pt-32 sm:pb-24 sm:pt-40">
       <div className="pointer-events-none absolute inset-y-0 right-0 hidden w-[34rem] md:block" aria-hidden>
         <Coin tone="navy" size={230} className="right-[4%] top-[26%] animate-float" />
-        <Coin tone="gold" size={150} className="right-[38%] top-[52%] animate-float [animation-delay:1.5s]" />
+        <Coin tone="gold" size={150} label="100" className="right-[38%] top-[52%] animate-float [animation-delay:1.5s]" />
         <Gem size={70} style={{ right: "44%", top: "24%" }} />
       </div>
       <div className="container-x relative">
